@@ -5,5 +5,5 @@
              (Apps Script → Terapkan → Kelola deployment → salin "URL aplikasi web").
    ========================================================================== */
 window.EALJ_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbyflPNH7jW9YGSAHNvju4Eisv05Sc9AOHkl0b7Iqmi21QDAkgaBPlQUI5IKKtM1c3sy/exec'
 };
