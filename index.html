@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="E-Aljatik — Sistem Administrasi & Pembelajaran Sekolah Terpadu berbasis Google Workspace.">
+  <title>E-Aljatik</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css?v=2.0.0">
+  <link rel="stylesheet" href="css/aset.css?v=2.0.0">
+</head>
+<body>
+<script>
+/* v1.1 — Penjaga diagnosis: bila skrip aplikasi gagal dimuat, tampilkan pesannya alih-alih layar putih. */
+(function () {
+  function tampil(pesan) {
+    try {
+      var box = document.getElementById('bootErr');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'bootErr';
+        box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#FEF2F2;color:#991B1B;border:1px solid #FCA5A5;border-radius:12px;padding:12px 14px;font:13px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:40vh;overflow:auto';
+        box.innerHTML = '<b>Terjadi kesalahan saat memuat aplikasi.</b> Kirimkan teks ini ke pengembang:';
+        (document.body || document.documentElement).appendChild(box);
+      }
+      if (box.childNodes.length > 6) return;
+      var c = document.createElement('code');
+      c.style.cssText = 'display:block;white-space:pre-wrap;margin-top:4px';
+      c.textContent = pesan;
+      box.appendChild(c);
+    } catch (ignore) {}
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.lineno) window.__ealjBarisErr = e.lineno;
+    tampil(String((e && e.message) || 'Kesalahan tidak dikenal') + (e && e.lineno ? ' (baris ' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; tampil('Promise: ' + String((r && r.message) || r || 'tidak dikenal'));
+  });
+})();
+</script>
+
+<!-- ======================================================================
+     PUSTAKA IKON SVG (inline sprite — nol permintaan jaringan)
+     ====================================================================== -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+ <defs>
+  <g id="i-base" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
+ </defs>
+ <symbol id="ic-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+ <symbol id="ic-schedule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/></symbol>
+ <symbol id="ic-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="ic-attend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m8.5 13 2 2 4.5-4.5"/></symbol>
+ <symbol id="ic-grade" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+ <symbol id="ic-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 10h18M8 2v4M16 2v4"/></symbol>
+ <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5A1.5 1.5 0 0 0 3 7.5C3 10 5 11 7 11M17 6h2.5A1.5 1.5 0 0 1 21 7.5C21 10 19 11 17 11"/><path d="M12 14v4M8.5 21h7M10 18h4"/></symbol>
+ <symbol id="ic-school" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/><path d="M9 11h1M14 11h1"/></symbol>
+ <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="3.2"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.85M16.5 4.2a3.2 3.2 0 0 1 0 5.9"/></symbol>
+ <symbol id="ic-letter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+ <symbol id="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M5 8H3M5 12H3M5 16H3M9 8h6M9 12h6"/></symbol>
+ <symbol id="ic-health" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 8.6a4.8 4.8 0 0 0-8.5-3 4.8 4.8 0 0 0-8.5 3c0 4.5 5.9 8.2 8.5 10.4 2.6-2.2 8.5-5.9 8.5-10.4z"/><path d="M3.8 12h3.4l1.3-2.2L10.3 14l1.5-2h2.4"/></symbol>
+ <symbol id="ic-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5a4.5 4.5 0 0 0 5.9 5.9l-8.2 8.2a2.6 2.6 0 0 1-3.7-3.7z"/><circle cx="12" cy="12" r="9.2" opacity=".28"/></symbol>
+ <symbol id="ic-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.3 13.6-1.3 7.4 5-2.6 5 2.6-1.3-7.4"/></symbol>
+ <symbol id="ic-sitemap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1.3"/><rect x="2" y="17" width="6" height="5" rx="1.3"/><rect x="16" y="17" width="6" height="5" rx="1.3"/><path d="M12 7v4M5 17v-2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2"/></symbol>
+ <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5.8v5.6c0 4.9 3.4 9 8 10.1 4.6-1.1 8-5.2 8-10.1V5.8z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-1 1.47V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.47-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 8.9a1.6 1.6 0 0 0-.33-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 8.87 4.6H9a1.6 1.6 0 0 0 1-1.47V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.47 1.6 1.6 0 0 0 1.77-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.6 1.6 0 0 0 19.4 8.9V9a1.6 1.6 0 0 0 1.47 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+ <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/></symbol>
+ <symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 14 18 8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></symbol>
+ <symbol id="ic-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m2.5 6.5 9.5 7 9.5-7"/></symbol>
+ <symbol id="ic-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="ic-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="ic-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+ <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+ <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
+ <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+ <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+ <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="ic-plus-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 8v8M8 12h8"/></symbol>
+ <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7.5 10.5 12 15l4.5-4.5M12 15V3"/></symbol>
+ <symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7.5 7.5 12 3l4.5 4.5M12 3v12"/></symbol>
+ <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-3.7.9.9-3.7z"/></symbol>
+ <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/><path d="M19 6v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6"/></symbol>
+ <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></symbol>
+ <symbol id="ic-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m8 12.3 2.6 2.6L16 9.5"/></symbol>
+ <symbol id="ic-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+ <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17.2h.01"/></symbol>
+ <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+ <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11a8.5 8.5 0 0 0-14.6-4.6L3 9"/><path d="M3.5 13a8.5 8.5 0 0 0 14.6 4.6L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/></symbol>
+ <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+ <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+ <symbol id="ic-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="2.5"/><circle cx="8.5" cy="11.5" r="2.2"/><path d="M5 17a3.6 3.6 0 0 1 7 0M14.5 10H19M14.5 14H19"/></symbol>
+ <symbol id="ic-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8z"/><path d="M6 10.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.8M22 8v6"/></symbol>
+ <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5.3l3.4 2"/></symbol>
+ <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.5c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.3" r="2.8"/></symbol>
+ <symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1.4"/></symbol>
+ <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.2V20l-4 1.5v-8.3z"/></symbol>
+ <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+ <symbol id="ic-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 11 4 4 0 0 1 17.5 19z"/></symbol>
+ <symbol id="ic-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6l-4 3.5"/><path d="M3 11.5V10a4 4 0 0 1 4-4h14M7 21.5 3 18l4-3.5"/><path d="M21 12.5V14a4 4 0 0 1-4 4H3"/></symbol>
+ <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.4 4.2 4 4.2V19c4.4 0 6.5.8 8 2.3 1.5-1.5 3.6-2.3 8-2.3V4.2c-4.4 0-6.5.8-8 2.3z"/><path d="M12 6.5v15"/></symbol>
+ <symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 6 16 3-8h4"/></symbol>
+ <symbol id="ic-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.3" y="8.3" width="19.4" height="7.4" rx="3.7" transform="rotate(-45 12 12)"/><path d="M8.5 8.5 15.5 15.5"/></symbol>
+ <symbol id="ic-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 8.5 4.4v9.6L12 21.2 3.5 16.8V7.2z"/><path d="M3.8 7.3 12 11.6l8.2-4.3M12 11.6v9.6"/></symbol>
+ <symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 16.9v2.6a2 2 0 0 1-2.2 2 19.5 19.5 0 0 1-8.5-3 19.2 19.2 0 0 1-5.9-5.9 19.5 19.5 0 0 1-3-8.6A2 2 0 0 1 3.9 1.8h2.6a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.6 9.5a16 16 0 0 0 5.9 5.9l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+ <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 11 13M21.5 2.5 15 21.5l-4-8.5-8.5-4z"/></symbol>
+ <symbol id="ic-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="ic-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+ <symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></symbol>
+ <symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.8" cy="8.8" r="1.8"/><path d="m21 16-5-5L5 21"/></symbol>
+ <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l2-2.5h6L17 6h3a2 2 0 0 1 2 2z"/><circle cx="12" cy="12.6" r="3.5"/></symbol>
+ <symbol id="ic-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+ <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
+ <symbol id="ic-chart-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15.5A9 9 0 1 1 8.5 3"/><path d="M21.5 11.5A9.5 9.5 0 0 0 12.5 2.5V12z"/></symbol>
+ <symbol id="ic-google" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .6-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.2-3.2A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></symbol>
+ <symbol id="ic-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.1 5.4L19.5 10l-5.4 2.1L12 17.5 9.9 12.1 4.5 10l5.4-1.6z"/><path d="M19 17.5 19.7 19.4 21.5 20 19.7 20.7 19 22.5 18.3 20.7 16.5 20 18.3 19.4z"/></symbol>
+ <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.4"/></symbol>
+ <symbol id="ic-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V7M3 12h18a0 0 0 0 1 0 0v8M3 16h18"/><circle cx="7.5" cy="9.5" r="2"/><path d="M11 12V9.5a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4"/></symbol>
+ <symbol id="ic-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+ <symbol id="ic-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.7-2.7a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/></symbol>
+ <symbol id="ic-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.8 12.2 8-8M17 6l2.5 2.5M14.5 8.5 17 11"/></symbol>
+ <symbol id="ic-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2.5"/><path d="m16 10 6-3.5v11L16 14"/></symbol>
+ <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></symbol>
+ <symbol id="ic-slides" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 16.5V21M8 21h8M7 8h6M7 11.5h10"/></symbol>
+ <symbol id="ic-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+ <symbol id="ic-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+ <symbol id="ic-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h3a2 2 0 0 1 2 2v10"/><path d="M9 7h2M9 11h2M9 15h2"/></symbol>
+ <symbol id="ic-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3.2"/><path d="M4 5.5v13c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2v-13M4 12c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2"/></symbol>
+</svg>
+
+<!-- Bilah progres sinkronisasi latar -->
+<div class="sync-bar" id="syncBar" aria-hidden="true"></div>
+
+<!-- ======================================================================
+     LAYAR MASUK
+     ====================================================================== -->
+<div class="auth" id="authScreen">
+  <div class="auth-bg" aria-hidden="true"><i class="bk b1"></i><i class="bk b2"></i><i class="bk b3"></i></div>
+
+  <header class="auth-nav">
+    <div class="auth-brand">
+      <span class="logo-chip logo-bawaan" id="authLogo" role="img" aria-label="Logo aplikasi"></span>
+      <div class="auth-brand-text">
+        <b><span id="authAppName">E-Aljatik</span> <span class="v" id="authVersi">v1.1.0</span></b>
+        <small id="authSchool">Memuat profil sekolah…</small>
+      </div>
+    </div>
+    <div class="auth-links" aria-hidden="true">
+      <span><svg><use href="#ic-book"/></svg> Pembelajaran</span>
+      <span><svg><use href="#ic-grade"/></svg> Nilai &amp; Rapor</span>
+      <span><svg><use href="#ic-health"/></svg> Layanan UKS</span>
+      <span><svg><use href="#ic-folder"/></svg> Administrasi</span>
+    </div>
+    <button type="button" class="auth-cta" onclick="document.getElementById('loginId').focus()">
+      <svg aria-hidden="true"><use href="#ic-lock"/></svg> Masuk Portal
+    </button>
+  </header>
+
+  <div class="auth-wrap">
+    <section class="auth-hero" aria-label="Sambutan">
+      <span class="auth-badge"><svg aria-hidden="true"><use href="#ic-cap"/></svg> Selamat datang di <b id="authSchoolBadge">Sekolah Kami</b></span>
+      <h1>Pendidikan Berkarakter untuk <span>Masa Depan Gemilang</span></h1>
+      <p>Satu portal untuk seluruh warga sekolah: pembelajaran digital, nilai &amp; rapor Kurikulum Merdeka,
+         administrasi guru, hingga layanan kesehatan UKS. Terhubung langsung dengan Google Workspace sekolah.</p>
+
+      <div class="auth-feat">
+        <div class="af"><span class="af-ico bg-primary"><svg><use href="#ic-book"/></svg></span>
+          <div><b>Pembelajaran Digital</b><small>Materi, video &amp; tugas dalam satu tempat.</small></div></div>
+        <div class="af"><span class="af-ico bg-emerald"><svg><use href="#ic-grade"/></svg></span>
+          <div><b>Nilai &amp; Capaian TP</b><small>Asesmen formatif, praktik &amp; sumatif.</small></div></div>
+        <div class="af"><span class="af-ico bg-amber"><svg><use href="#ic-health"/></svg></span>
+          <div><b>Layanan UKS</b><small>Rekam kunjungan, obat &amp; DDTK.</small></div></div>
+        <div class="af"><span class="af-ico bg-violet"><svg><use href="#ic-folder"/></svg></span>
+          <div><b>Administrasi Terpadu</b><small>Jadwal, kalender &amp; dokumen ajar.</small></div></div>
+      </div>
+      <div class="auth-motto">Langkah Kecil, <b>Mimpi Besar</b></div>
+    </section>
+
+    <main class="auth-card" role="main">
+      <div class="auth-title">
+        <span class="logo-chip lg logo-bawaan" id="authLogoCard" role="img" aria-label="Logo aplikasi"></span>
+        <h2>Masuk ke Portal</h2>
+        <p>Sistem Administrasi &amp; Pembelajaran Terpadu</p>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="Pilih jenis akun">
+        <button type="button" role="tab" aria-selected="true" class="on" id="tabStaff" onclick="Auth.mode('staff')">
+          <svg aria-hidden="true"><use href="#ic-id"/></svg> Staff / Guru / Pimpinan
+        </button>
+        <button type="button" role="tab" aria-selected="false" id="tabMurid" onclick="Auth.mode('murid')">
+          <svg aria-hidden="true"><use href="#ic-cap"/></svg> Murid (Siswa)
+        </button>
+      </div>
+
+      <div class="sso-note" id="ssoNote">
+        <svg aria-hidden="true"><use href="#ic-shield"/></svg>
+        <div>
+          <b>Single Sign-On Terintegrasi</b>
+          <p id="ssoText">Gunakan akun email resmi sekolah untuk hak akses otomatis &amp; terpusat via Google Apps Script.</p>
+        </div>
+      </div>
+
+      <button type="button" class="g-btn mb4" id="btnSSO" onclick="Auth.sso()">
+        <svg width="19" height="19" aria-hidden="true"><use href="#ic-google"/></svg>
+        <span>Masuk dengan Google Workspace</span>
+      </button>
+
+      <div class="auth-div" id="authDiv">atau masuk manual</div>
+
+      <form id="loginForm" onsubmit="event.preventDefault(); if (typeof Auth !== 'undefined') Auth.submit(event); else alert('Aplikasi belum termuat sempurna. Muat ulang halaman (Ctrl+Shift+R).')" novalidate>
+        <div class="field">
+          <label for="loginId" id="loginIdLabel">Email Sekolah <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" type="text" id="loginId" autocomplete="username" inputmode="email"
+                 placeholder="nama@sekolah.sch.id" aria-describedby="loginIdErr" required>
+          <div class="err-msg hide" id="loginIdErr"><svg aria-hidden="true"><use href="#ic-alert"/></svg><span></span></div>
+        </div>
+
+        <div class="field">
+          <label for="loginPin">PIN / Kata Sandi <span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" type="password" id="loginPin" autocomplete="current-password"
+                 placeholder="Masukkan PIN Anda" aria-describedby="loginPinErr" required>
+          <div class="err-msg hide" id="loginPinErr"><svg aria-hidden="true"><use href="#ic-alert"/></svg><span></span></div>
+          <p class="hint">PIN awal bawaan sistem: <b>123456</b>. Segera ganti setelah masuk.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="btnLogin" style="min-height:48px">
+          <svg aria-hidden="true"><use href="#ic-logout"/></svg> Masuk ke E-Aljatik
+        </button>
+      </form>
+
+      <div class="role-pills" aria-label="Peran yang didukung">
+        <span class="pill p-emerald no-dot">Admin</span>
+        <span class="pill p-primary no-dot">Kepala Sekolah</span>
+        <span class="pill p-violet no-dot">Guru Pengajar</span>
+        <span class="pill p-amber no-dot">UKS &amp; Karyawan</span>
+        <span class="pill p-sky no-dot">Murid</span>
+      </div>
+
+      <div class="center mt4">
+        <button type="button" class="link-btn" onclick="Auth.lupa()">
+          <svg aria-hidden="true"><use href="#ic-info"/></svg> Lupa Kata Sandi? (Verifikasi Admin)
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="auth-foot">
+    © <span id="authYear">2025</span> <span id="authSchoolFoot">Sekolah</span> • Berbasis Google Apps Script &amp; Cloud Storage
+  </footer>
+</div>
+
+<!-- ======================================================================
+     KERANGKA APLIKASI
+     ====================================================================== -->
+<div class="shell hide" id="appShell">
+
+  <div class="rail-scrim" id="railScrim" onclick="UI.rail(false)"></div>
+
+  <!-- ---------- Rail navigasi ---------- -->
+  <nav class="rail" id="rail" aria-label="Navigasi utama">
+    <div class="rail-brand">
+      <div class="brand-mark brand-logo logo-bawaan" id="railLogo" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-name" id="railBrand">E-Aljatik</div>
+        <div class="brand-sub" id="railSchool">Sekolah</div>
+      </div>
+      <span class="brand-ver" id="railVersi">v1.1.0</span>
+    </div>
+
+    <div class="rail-scroll" id="railNav"><!-- diisi oleh JavaScript sesuai peran --></div>
+
+    <div class="rail-foot">
+      <div class="ta-chip">
+        <div>
+          <small>Tahun Ajaran</small>
+          <strong id="railTa">2024/2025</strong>
+        </div>
+        <span class="pulse-dot" aria-hidden="true"></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ---------- Area utama ---------- -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn rail-toggle" onclick="UI.rail(true)" aria-label="Buka menu navigasi">
+        <svg aria-hidden="true"><use href="#ic-menu"/></svg>
+      </button>
+
+      <div class="search">
+        <svg aria-hidden="true"><use href="#ic-search"/></svg>
+        <label class="sr" for="globalSearch">Pencarian global</label>
+        <input id="globalSearch" type="search" placeholder="Cari modul, siswa, dokumen…"
+               oninput="Search.run(this.value)" onkeydown="Search.key(event)" autocomplete="off">
+        <kbd>Ctrl K</kbd>
+      </div>
+
+      <div class="right row-tight">
+        <button class="icon-btn" onclick="UI.tema()" aria-label="Ganti mode terang / gelap" id="btnTema">
+          <svg aria-hidden="true"><use href="#ic-moon" id="temaIcon"/></svg>
+        </button>
+        <button class="icon-btn" onclick="Notif.buka()" aria-label="Notifikasi">
+          <svg aria-hidden="true"><use href="#ic-bell"/></svg>
+          <span class="dot" id="notifCount">0</span>
+        </button>
+        <button class="icon-btn" onclick="Nav.go('surat')" aria-label="Kotak disposisi">
+          <svg aria-hidden="true"><use href="#ic-mail"/></svg>
+          <span class="dot" id="mailCount">0</span>
+        </button>
+        <div class="topbar-sep" aria-hidden="true"></div>
+        <button class="whoami" onclick="Akun.panel()" aria-label="Menu akun saya">
+          <div class="whoami-text">
+            <b id="meName">—</b>
+            <small id="meRole">—</small>
+          </div>
+          <div class="avatar" id="meAvatar">?</div>
+          <svg width="15" height="15" class="muted" aria-hidden="true"><use href="#ic-chev-down"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="crumbs">
+      <svg aria-hidden="true"><use href="#ic-home"/></svg>
+      <span>Portal Utama</span>
+      <span class="sep">/</span>
+      <span id="crumbGroup">Beranda</span>
+      <span class="sep">/</span>
+      <span class="now" id="crumbNow">Dashboard</span>
+      <span class="sys-ok"><span class="pulse-dot" aria-hidden="true"></span> <span id="sysStatus">Sistem Aktif (Sinkron Cloud)</span></span>
+    </div>
+
+    <main class="canvas" id="canvas">
+      <section class="view active" id="v-dashboard" role="region" aria-label="Dashboard"></section>
+      <section class="view" id="v-jadwal"    role="region" aria-label="Jadwal & Tugas"></section>
+      <section class="view" id="v-dokumen"   role="region" aria-label="Dokumen Ajar"></section>
+      <section class="view" id="v-absensi"   role="region" aria-label="Absensi Murid"></section>
+      <section class="view" id="v-nilai"     role="region" aria-label="Nilai & Asesmen"></section>
+      <section class="view" id="v-kalender"  role="region" aria-label="Kalender Akademik"></section>
+      <section class="view" id="v-ekskul"    role="region" aria-label="Ekstrakurikuler"></section>
+      <section class="view" id="v-profil"    role="region" aria-label="Profil Sekolah"></section>
+      <section class="view" id="v-murid"     role="region" aria-label="Data Murid"></section>
+      <section class="view" id="v-surat"     role="region" aria-label="Surat Tugas"></section>
+      <section class="view" id="v-catatan"   role="region" aria-label="Catatan Siswa & BK"></section>
+      <section class="view" id="v-uks"       role="region" aria-label="Layanan Kesehatan UKS"></section>
+      <section class="view" id="v-obat"      role="region" aria-label="Obat &amp; Barang UKS"></section>
+      <section class="view" id="v-ddtk"      role="region" aria-label="Deteksi Dini Tumbuh Kembang (DDTK)"></section>
+      <section class="view" id="v-dinas"     role="region" aria-label="Kunjungan Dinas UKS"></section>
+      <section class="view" id="v-aduan"     role="region" aria-label="Aduan Kerusakan"></section>
+      <section class="view" id="v-evaluasi"  role="region" aria-label="Evaluasi Guru & Karyawan"></section>
+      <section class="view" id="v-struktur"  role="region" aria-label="Struktur Organisasi"></section>
+      <section class="view" id="v-akun"      role="region" aria-label="Kelola Akun"></section>
+      <section class="view" id="v-pengaturan" role="region" aria-label="Pengaturan Aplikasi"></section>
+    </main>
+  </div>
+</div>
+
+<!-- ======================================================================
+     MODAL UNIVERSAL (formulir, konfirmasi, pratinjau berkas)
+     ====================================================================== -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="UI.scrimClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h3 id="modalTitle">Judul</h3>
+        <p id="modalSub"></p>
+      </div>
+      <button class="modal-close" onclick="UI.tutup()" aria-label="Tutup jendela">
+        <svg aria-hidden="true"><use href="#ic-x"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<!-- Wadah notifikasi ringkas -->
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<script src="js/config.js?v=2.0.0"></script>
+<script src="js/app.js?v=2.0.0"></script>
+<script src="js/app-js2a-profil-bk.js?v=2.0.0"></script>
+<script src="js/app-js2b-uks.js?v=2.0.0"></script>
+<script src="js/app-js2c-evaluasi-pengaturan.js?v=2.0.0"></script>
+<script src="js/app-js2d-unduhan-logo-media.js?v=2.0.0"></script>
+<script src="js/app-js2e-impor.js?v=2.0.0"></script>
+<script>
+/* Pemeriksa kelengkapan berkas: memberi tahu bila ada berkas skrip yang gagal dimuat (404 / error sintaks). */
+(function () {
+  var peta = {'JavaScript': 'app.js', 'JS2a-Profil-BK': 'app-js2a-profil-bk.js', 'JS2b-UKS': 'app-js2b-uks.js', 'JS2c-Evaluasi-Pengaturan': 'app-js2c-evaluasi-pengaturan.js', 'JS2d-Unduhan-Logo-Media': 'app-js2d-unduhan-logo-media.js', 'JS2e-Impor': 'app-js2e-impor.js'};
+  var ada = window.__ealjBerkas || [];
+  var kurang = Object.keys(peta).filter(function (n) { return ada.indexOf(n) < 0; })
+                     .map(function (n) { return 'js/' + peta[n]; });
+  if (!window.EALJ_CONFIG) kurang.unshift('js/config.js');
+  if (!kurang.length) return;
+  window.dispatchEvent(new ErrorEvent('error', { message: 'Berkas skrip tidak termuat: ' + kurang.join(', ') +
+    '. Pastikan folder js/ ikut terunggah ke GitHub dan muat ulang dengan Ctrl+Shift+R.' }));
+})();
+</script>
+</body>
+</html>
