@@ -30,8 +30,58 @@ const KEY = { token: 'ealj_token', snap: 'ealj_snapshot', tema: 'ealj_tema', vie
 const Simpan = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k)    { try { localStorage.removeItem(k); } catch (e) {} }
+  del(k)    { try { localStorage.removeItem(k); } catch (e) {} if (k === KEY.snap && typeof Gudang !== 'undefined') Gudang.hapus(); }
 };
+
+/* v2.1 — Gudang snapshot di IndexedDB: kapasitas besar & penulisan asinkron
+   sehingga menyimpan data ribuan baris tidak membuat layar tersendat. */
+const Gudang = {
+  _db: null,
+  buka() {
+    if (this._db) return this._db;
+    this._db = new Promise((ok, gagal) => {
+      try {
+        const r = indexedDB.open('ealjatik', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => gagal(r.error);
+      } catch (e) { gagal(e); }
+    });
+    return this._db;
+  },
+  async _op(mode, fn) {
+    const db = await this.buka();
+    return new Promise((ok, gagal) => {
+      const tx = db.transaction('kv', mode), st = tx.objectStore('kv'), q = fn(st);
+      tx.oncomplete = () => ok(q && q.result);
+      tx.onerror = () => gagal(tx.error);
+    });
+  },
+  async ambil() {
+    try { return (await this._op('readonly', s => s.get('snap'))) || null; }
+    catch (e) { return Simpan.get(KEY.snap, null); }
+  },
+  simpan(v) {
+    return this._op('readwrite', s => s.put(v, 'snap'))
+      .then(() => { try { localStorage.removeItem(KEY.snap); } catch (e) {} })
+      .catch(() => Simpan.set(KEY.snap, v));
+  },
+  hapus() { return this._op('readwrite', s => s.delete('snap')).catch(() => {}); }
+};
+
+/* v2.1 — penjadwal saat peramban senggang (fallback setTimeout). */
+const senggang = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 40));
+
+/* v2.1 — membuka tabel format ringkas {k:[kolom], b:[[nilai]]} menjadi array objek. */
+function bukaTabel(t) {
+  if (!t || Array.isArray(t)) return t || [];
+  const k = t.k || [], n = k.length;
+  return (t.b || []).map(row => { const o = {}; for (let i = 0; i < n; i++) if (row[i] !== null) o[k[i]] = row[i]; return o; });
+}
+function bukaData(d) {
+  if (d && d.ringkas) { const t = {}; Object.keys(d.tabel || {}).forEach(n => { t[n] = bukaTabel(d.tabel[n]); }); d.tabel = t; d.ringkas = false; }
+  return d;
+}
 
 /* --------------------------------------------------------------------------
    2. JEMBATAN SERVER — v2.0: fetch() ke REST API Google Apps Script
@@ -42,7 +92,7 @@ const Simpan = {
 const API_URL = String((window.EALJ_CONFIG && window.EALJ_CONFIG.API_URL) || '').trim();
 
 async function rpc(fn, ...args) {
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(API_URL)) {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(API_URL) || /GANTI_/.test(API_URL)) {
     throw new Error('Alamat API belum diatur. Isi API_URL di berkas js/config.js dengan URL /exec dari Apps Script.');
   }
   let res;
@@ -745,6 +795,53 @@ const Nav = {
       App.siap[id] = false;
       if (App.view === id) { Views[id](); App.siap[id] = true; }
     });
+    this.pralatar();
+  },
+
+  /**
+   * v2.1 — PRA-RENDER: saat peramban senggang, menu lain digambar satu per satu
+   * di latar (tersembunyi). Saat menu diklik, tampilannya sudah siap -> 0 ms.
+   */
+  pralatar() {
+    const gen = this._gen = (this._gen || 0) + 1;
+    const antre = menuSaya().flatMap(g => g.item.map(i => i.id))
+      .filter(id => Views[id] && id !== App.view && !App.siap[id]);
+    const langkah = dl => {
+      if (gen !== this._gen || !App.tampil) return;
+      while (antre.length) {
+        const id = antre.shift();
+        if (App.siap[id] || id === App.view) continue;
+        try { Views[id](); App.siap[id] = true; } catch (e) { console.warn('Pra-render ' + id, e); }
+        if (!dl || !dl.timeRemaining || dl.timeRemaining() < 8) break;
+      }
+      if (antre.length) senggang(langkah);
+    };
+    senggang(langkah);
+  },
+
+  /** v2.1 — aman menggambar ulang view aktif? (tidak ada modal/isian yang sedang dipakai) */
+  amanGambar() {
+    if (document.getElementById('scrim').classList.contains('on')) return false;
+    const a = document.activeElement, v = document.getElementById('v-' + App.view);
+    if (a && v && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if (App.view === 'nilai' && typeof Nilai !== 'undefined' && Nilai._kotor) return false;
+    return true;
+  },
+
+  /**
+   * v2.1 — setelah data baru tiba: gambar ulang view aktif TANPA kerangka loading
+   * dan tanpa melompat ke atas; menu lain disiapkan ulang di latar.
+   */
+  segarkanLembut() {
+    App.siap = {};
+    const id = App.view;
+    if (Views[id] && this.amanGambar()) {
+      const c = document.querySelector('.canvas'), st = c ? c.scrollTop : 0, wy = window.scrollY;
+      try { Views[id](); App.siap[id] = true; } catch (e) { console.error('Render ' + id, e); }
+      if (c) c.scrollTop = st;
+      window.scrollTo(0, wy);
+    }
+    this.pralatar();
   },
 
   lencana() {
@@ -823,7 +920,7 @@ const Auth = {
     const btn = document.getElementById('btnLogin'), isi = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memverifikasi…';
     try {
-      const r = await api('apiLogin', this.jenis, id, pin);
+      const r = await api('apiMasuk', this.jenis, id, pin, { ringkas: true });   // v2.1: login + data, 1 round-trip
       if (!r.success) { btn.disabled = false; btn.innerHTML = isi; return this.galat('loginPin', r.message); }
       this.masuk(r.data);
     } catch (e) {
@@ -846,7 +943,7 @@ const Auth = {
     try {
       await GSI.muat();
       const aksesToken = await GSI.minta(clientId);
-      const r = await api('apiLoginSSO', aksesToken);
+      const r = await api('apiMasukSSO', aksesToken, { ringkas: true });
       if (!r.success) {
         Toast.warn('SSO tidak tersedia', r.message + ' Silakan gunakan login manual di bawah.');
         pulih();
@@ -871,13 +968,15 @@ const Auth = {
 
     UI.sync(true);
     try {
-      const r = await api('apiBootstrap', App.token);
+      /* v2.1 — data biasanya sudah ikut di balasan login (apiMasuk); bila tidak, ambil terpisah. */
+      const r = data.boot ? { success: true, data: bukaData(data.boot) } : await Boot.ambilData();
       UI.sync(false);
       if (r && r.success) {
         App.user    = r.data.user;
         App.konfig  = r.data.konfig;
         App.sekolah = r.data.sekolah;
         App.db      = r.data.tabel;
+        App.sidik   = r.data.sidik || {};
         Boot.simpanSnapshot();
       } else {
         Toast.warn('Sebagian data belum termuat', (r && r.message) || 'Coba muat ulang dari menu Akun Saya.');
@@ -1535,17 +1634,17 @@ const Boot = {
     if (!token) { Auth.mode('staff'); Identitas.muatPublik(); return; }
 
     App.token = token;
-    const snap = Simpan.get(KEY.snap, null);
+    const snap = (await Gudang.ambil()) || Simpan.get(KEY.snap, null);   // v2.1: IndexedDB
     if (snap && snap.user) {
       /* --- WARM BOOT: aplikasi tampil seketika dari cache lokal --- */
-      App.user = snap.user; App.konfig = snap.konfig || {}; App.sekolah = snap.sekolah || {}; App.db = snap.db || {};
+      App.user = snap.user; App.konfig = snap.konfig || {}; App.sekolah = snap.sekolah || {}; App.db = snap.db || {}; App.sidik = snap.sidik || {};
       this.masukAplikasi(true);
       this.segarkan(false);
     } else {
       /* Token ada tetapi cache lokal kosong -> ambil data dulu, baru buka aplikasi. */
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('appShell').classList.remove('hide');
-      document.getElementById('canvas').innerHTML = UI.skeleton(4);
+      document.getElementById('v-dashboard').innerHTML = UI.skeleton(4);   // v2.1: jangan timpa seluruh kanvas
       const ok = await this.segarkan(false);
       if (ok && App.user) this.masukAplikasi();
       else Auth.keluarPaksa();
@@ -1570,31 +1669,60 @@ const Boot = {
     Nav.go(bolehBuka ? terakhir : 'dashboard');
     Nav.lencana();
     Logo.segarkan();                     // v1.1: logo terbaru tanpa memblokir tampilan
+    Nav.pralatar();                      // v2.1: siapkan menu lain di latar -> pindah menu instan
 
     if (!dariCache) this.segarkanStatus();
   },
 
-  /** Mengambil data terbaru dari server. Tidak memblokir tampilan. */
-  async segarkan(tampilPesan) {
+  /** v2.1 — ambil seluruh data dalam format ringkas, lalu buka menjadi array objek. */
+  async ambilData() {
+    const r = await api('apiBootstrap', App.token, { ringkas: true });
+    if (r && r.success) bukaData(r.data);
+    return r;
+  },
+
+  /**
+   * Mengambil data terbaru dari server. Tidak memblokir tampilan.
+   * v2.1 — beberapa permintaan berdekatan digabung menjadi satu panggilan,
+   * dan layar hanya digambar ulang bila data di server memang berubah.
+   */
+  segarkan(tampilPesan) {
+    if (this._jalan) {
+      this._lagi = true; this._pesanLagi = this._pesanLagi || tampilPesan;
+      return this._jalan;
+    }
+    this._jalan = this._segarkan(tampilPesan).finally(() => {
+      this._jalan = null;
+      if (this._lagi) { const p = this._pesanLagi; this._lagi = false; this._pesanLagi = false; this.segarkan(p); }
+    });
+    return this._jalan;
+  },
+
+  async _segarkan(tampilPesan) {
     UI.sync(true);
     try {
-      const r = await api('apiBootstrap', App.token);
+      const r = await this.ambilData();
       UI.sync(false);
       if (!r.success) {
         if (tampilPesan) Toast.bad('Gagal memuat', r.message);
         return false;
       }
-      App.user = r.data.user; App.konfig = r.data.konfig;
-      App.sekolah = r.data.sekolah; App.db = r.data.tabel;
-      this.simpanSnapshot();
+      const d = r.data, lama = App.sidik || {}, baru = d.sidik || {};
+      const berubah = Object.keys(d.tabel).filter(n => !d.sidik || lama[n] !== baru[n] || !App.db[n]);
+      const metaBerubah = JSON.stringify([App.user, App.konfig, App.sekolah]) !== JSON.stringify([d.user, d.konfig, d.sekolah]);
+      App.user = d.user; App.konfig = d.konfig; App.sekolah = d.sekolah;
+      App.db = App.db || {};
+      berubah.forEach(n => { App.db[n] = d.tabel[n]; });
+      App.sidik = baru;
 
-      if (!App.tampil) return true;   // dipanggil saat boot; render ditangani masukAplikasi()
+      if (!App.tampil) { this.simpanSnapshot(); return true; }   // dipanggil saat boot; render ditangani masukAplikasi()
 
-      /* Render ulang view yang sedang dibuka agar data paling baru tampil. */
-      App.siap = {};
-      Nav.go(App.view);
-      Nav.lencana();
-      Identitas.terapkan();
+      if (berubah.length || metaBerubah) {
+        this.simpanSnapshot();
+        Nav.segarkanLembut();
+        Nav.lencana();
+        Identitas.terapkan();
+      }
       if (tampilPesan) Toast.ok('Data diperbarui', 'Seluruh modul telah disinkronkan dengan Google Sheets.');
       return true;
     } catch (e) {
@@ -1617,10 +1745,15 @@ const Boot = {
     } catch (e) {}
   },
 
+  /** v2.1 — penyimpanan ditunda & digabung: klik beruntun tidak menyimpan berkali-kali. */
   simpanSnapshot() {
-    Simpan.set(KEY.snap, {
-      user: App.user, konfig: App.konfig, sekolah: App.sekolah, db: App.db, waktu: Date.now()
-    });
+    clearTimeout(this._tSnap);
+    this._tSnap = setTimeout(() => senggang(() => {
+      if (!App.user) return;
+      Gudang.simpan({
+        user: App.user, konfig: App.konfig, sekolah: App.sekolah, db: App.db, sidik: App.sidik || {}, waktu: Date.now()
+      });
+    }), 250);
   }
 };
 

@@ -453,7 +453,7 @@ Views.pengaturan = function () {
           <label class="switch"><input type="checkbox" checked disabled><i></i></label>
         </div>
         <div class="mt4">
-          <button class="btn btn-ghost btn-block" onclick="Simpan.del('ealj_snapshot');Toast.ok('Cache lokal dibersihkan','Memuat ulang data dari server…');Boot.segarkan(true)">
+          <button class="btn btn-ghost btn-block" onclick="Simpan.del(KEY.snap);Toast.ok('Cache lokal dibersihkan','Memuat ulang data dari server…');Boot.segarkan(true)">
             ${ico('trash')} Bersihkan Cache Lokal Peramban</button>
         </div>`
     })}

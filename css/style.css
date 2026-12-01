@@ -272,8 +272,8 @@ svg{flex-shrink:0;width:16px;height:16px;vertical-align:middle}
    5. NAVIGASI SECTION (SPA, 0 ms)
    -------------------------------------------------------------------------- */
 .view{display:none}
-.view.active{display:block;animation:viewIn 200ms var(--ease)}
-@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view.active{display:block;animation:viewIn 120ms var(--ease)}
+@keyframes viewIn{from{opacity:.55}to{opacity:1}}   /* v2.1: tanpa geser, lebih ringan di HP */
 
 /* --------------------------------------------------------------------------
    6. KOMPONEN — KARTU
@@ -996,3 +996,8 @@ svg{flex-shrink:0;width:16px;height:16px;vertical-align:middle}
 .imp-tbl .inp.bad,.imp-tbl .sel.bad{border-color:var(--crimson)}
 .tbl .dup-row td{background:var(--amber-bg)}
 @supports not (aspect-ratio:16/9){.media-frame{height:0;padding-top:56.25%}}
+
+/* v2.1 — Kecepatan: kartu di luar layar tidak dihitung tata letaknya sampai digulir mendekat.
+   Pindah ke menu berisi banyak kartu/tabel terasa lebih ringan di HP. */
+.view .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+@media print{.view .card{content-visibility:visible}}
